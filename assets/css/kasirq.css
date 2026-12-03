@@ -1,0 +1,243 @@
+/* KasirQ Theme & Custom Styling */
+:root {
+    --kasirq-red: #E12525;
+    --kasirq-red-hover: #c51d1d;
+    --kasirq-red-soft: #FDECEC;
+    --kasirq-bg: #F8F9FA;
+    --kasirq-border: #E5E7EB;
+}
+
+body {
+    background-color: var(--kasirq-bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1F2937;
+}
+
+.bg-kasirq {
+    background-color: var(--kasirq-red) !important;
+}
+
+.bg-kasirq-soft {
+    background-color: var(--kasirq-red-soft) !important;
+}
+
+.text-kasirq {
+    color: var(--kasirq-red) !important;
+}
+
+.btn-kasirq {
+    background-color: var(--kasirq-red);
+    border-color: var(--kasirq-red);
+    color: #ffffff;
+}
+
+.btn-kasirq:hover, .btn-kasirq:focus {
+    background-color: var(--kasirq-red-hover);
+    border-color: var(--kasirq-red-hover);
+    color: #ffffff;
+}
+
+/* PIN Dots */
+.pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #D1D5DB;
+    background-color: transparent;
+    transition: all 0.15s ease;
+}
+
+.pin-dot.filled {
+    border-color: var(--kasirq-red);
+    background-color: var(--kasirq-red);
+}
+
+/* Sidebar Navigation */
+.sidebar-kasirq {
+    width: 84px;
+    min-height: 100vh;
+    background-color: #ffffff;
+    border-right: 1px solid var(--kasirq-border);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1030;
+}
+
+.main-content-kasirq {
+    margin-left: 84px;
+    min-height: 100vh;
+}
+
+.nav-item-kasirq {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    border-radius: 12px;
+    color: #6B7280;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 64px;
+}
+
+.nav-item-kasirq i {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+}
+
+.nav-item-kasirq:hover {
+    background-color: #F3F4F6;
+    color: #111827;
+}
+
+.nav-item-kasirq.active {
+    background-color: var(--kasirq-red-soft);
+    color: var(--kasirq-red);
+    font-weight: 600;
+}
+
+/* Category Pills */
+.pill-filter {
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--kasirq-border);
+    background-color: #ffffff;
+    color: #4B5563;
+    transition: all 0.15s ease;
+}
+
+.pill-filter:hover {
+    background-color: #F3F4F6;
+}
+
+.pill-filter.active {
+    background-color: var(--kasirq-red);
+    border-color: var(--kasirq-red);
+    color: #ffffff;
+}
+
+/* Product Cards */
+.product-card {
+    border: 1px solid var(--kasirq-border);
+    border-radius: 14px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+.product-card.out-of-stock {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.product-thumb {
+    background-color: var(--kasirq-red-soft);
+    color: var(--kasirq-red);
+    height: 110px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+/* Cart Scroll */
+.cart-items-scroll {
+    max-height: calc(100vh - 370px);
+    overflow-y: auto;
+}
+
+.cart-items-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.cart-items-scroll::-webkit-scrollbar-thumb {
+    background-color: #D1D5DB;
+    border-radius: 4px;
+}
+
+/* Order Type Tabs */
+.order-type-group {
+    background-color: #F3F4F6;
+    padding: 4px;
+    border-radius: 10px;
+}
+
+.order-type-btn {
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #6B7280;
+    padding: 6px 10px;
+    transition: all 0.15s ease;
+}
+
+.order-type-btn.active {
+    background-color: #ffffff;
+    color: var(--kasirq-red);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* Chart Bars */
+.bar-col {
+    width: 34px;
+    border-radius: 8px 8px 4px 4px;
+    background-color: #F8B4B4;
+    transition: height 0.3s ease;
+}
+
+.bar-col.peak {
+    background-color: var(--kasirq-red);
+}
+
+/* Table & Badges */
+.table-kasirq th {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #6B7280;
+    background-color: #F9FAFB;
+    border-bottom: 1px solid var(--kasirq-border);
+    padding: 12px 16px;
+}
+
+.table-kasirq td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.row-selected {
+    background-color: var(--kasirq-red-soft) !important;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar-kasirq {
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        position: static;
+        flex-direction: row !important;
+        padding: 8px 16px !important;
+    }
+    .main-content-kasirq {
+        margin-left: 0;
+    }
+}

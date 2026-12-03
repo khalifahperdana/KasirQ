@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasirQ - Dashboard & Point of Sale</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/kasirq.css">
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGASI VERTIKAL -->
+    <aside class="sidebar-kasirq d-flex flex-column align-items-center justify-content-between py-3">
+        <div class="d-flex flex-lg-column align-items-center gap-2">
+            <!-- Logo Brand -->
+            <div class="bg-kasirq text-white rounded-3 d-flex align-items-center justify-content-center mb-lg-3" style="width: 44px; height: 44px;">
+                <i class="bi bi-shop fs-5"></i>
+            </div>
+
+            <button class="nav-item-kasirq active" data-modul="kasir">
+                <i class="bi bi-cart3"></i>
+                <span>Kasir</span>
+            </button>
+            <button class="nav-item-kasirq" data-modul="riwayat">
+                <i class="bi bi-clock-history"></i>
+                <span>Riwayat</span>
+            </button>
+            <button class="nav-item-kasirq" data-modul="stok">
+                <i class="bi bi-box-seam"></i>
+                <span>Stok</span>
+            </button>
+            <button class="nav-item-kasirq" data-modul="laporan">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Laporan</span>
+            </button>
+            <button class="nav-item-kasirq" data-modul="pelanggan">
+                <i class="bi bi-people"></i>
+                <span>Pelanggan</span>
+            </button>
+        </div>
+
+        <button class="nav-item-kasirq text-danger" id="btn-logout">
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Keluar</span>
+        </button>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-content-kasirq">
+
+        <!-- ========================================================== -->
+        <!-- MODUL 1: KASIR (POINT OF SALE)                             -->
+        <!-- ========================================================== -->
+        <section id="modul-kasir" class="modul-section container-fluid p-0">
+            <div class="row g-0 min-vh-100">
+                <!-- Panel Kiri & Tengah: Pencarian, Kategori & Grid Menu -->
+                <div class="col-lg-8 p-4">
+                    <!-- Topbar POS -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                        <div class="input-group bg-white rounded-3 border" style="max-width: 380px;">
+                            <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" id="pos-search-input" class="form-control border-0 shadow-none" placeholder="Cari menu atau scan barcode">
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 ms-auto">
+                            <button class="btn btn-white border rounded-3 position-relative bg-white">
+                                <i class="bi bi-bell"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                            </button>
+                            <div class="d-flex align-items-center gap-2 bg-white px-3 py-1 rounded-3 border">
+                                <div class="rounded-circle bg-kasirq-soft text-kasirq fw-bold d-flex align-items-center justify-content-center user-avatar-inisial" style="width: 34px; height: 34px; font-size: 0.8rem;">BS</div>
+                                <div class="lh-sm">
+                                    <div class="fw-bold small user-nama-display">Budi Santoso</div>
+                                    <div class="text-muted user-shift-display" style="font-size: 0.72rem;">Kasir · Shift Pagi</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Kategori Pills -->
+                    <div class="d-flex gap-2 overflow-auto pb-2 mb-3" id="pos-kategori-pills"></div>
+
+                    <!-- Grid Kartu Menu -->
+                    <div class="row g-3" id="pos-produk-grid"></div>
+                </div>
+
+                <!-- Panel Kanan: Keranjang Pesanan & Pembayaran -->
+                <div class="col-lg-4 bg-white border-start p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <!-- Header Order & Nomor Meja -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-0" id="pos-order-title">Pesanan #0012</h5>
+                                <small class="text-muted" id="pos-order-subtitle">Meja 05 · 0 item</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="text" id="pos-input-meja" class="form-control form-control-sm text-center" style="width: 75px;" value="05" placeholder="Meja">
+                                <button class="btn btn-outline-danger btn-sm bg-kasirq-soft border-0 text-kasirq" id="btn-clear-cart" title="Kosongkan Keranjang">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tabs Tipe Pesanan -->
+                        <div class="order-type-group d-grid mb-3" style="grid-template-columns: repeat(3, 1fr);">
+                            <button class="order-type-btn active" data-tipe="Dine In">Dine In</button>
+                            <button class="order-type-btn" data-tipe="Take Away">Take Away</button>
+                            <button class="order-type-btn" data-tipe="Delivery">Delivery</button>
+                        </div>
+
+                        <!-- Selector Pelanggan -->
+                        <div class="border rounded-3 px-3 py-2 d-flex justify-content-between align-items-center mb-3 bg-light">
+                            <div class="small fw-semibold">
+                                <i class="bi bi-person me-2 text-muted"></i>
+                                <span id="pos-nama-pelanggan">Pelanggan Umum (Reguler)</span>
+                            </div>
+                            <button class="btn btn-link text-kasirq text-decoration-none fw-bold p-0 small" data-bs-toggle="modal" data-bs-target="#modalPilihPelanggan">Ubah</button>
+                        </div>
+
+                        <!-- Daftar Item Keranjang -->
+                        <div class="cart-items-scroll pe-1" id="pos-cart-list"></div>
+                    </div>
+
+                    <!-- Ringkasan Harga & Tombol Bayar -->
+                    <div class="border-top pt-3 mt-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Subtotal</span>
+                            <span class="fw-semibold text-dark" id="pos-subtotal">Rp0</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Diskon (Member)</span>
+                            <span class="fw-semibold text-success" id="pos-diskon">-Rp0</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-2">
+                            <span>PPN 11%</span>
+                            <span class="fw-semibold text-dark" id="pos-ppn">Rp0</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center border-top pt-2 mb-3">
+                            <span class="fw-bold fs-5">Total</span>
+                            <span class="fw-bold fs-4 text-kasirq" id="pos-total">Rp0</span>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <button class="btn btn-outline-secondary w-100 py-2 fw-semibold" onclick="alert('Pesanan berhasil ditahan (Hold).')">Simpan</button>
+                            </div>
+                            <div class="col-8">
+                                <button class="btn btn-kasirq w-100 py-2 fw-bold" id="btn-buka-bayar">
+                                    <span id="btn-bayar-label">Bayar Rp0</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODUL 2: RIWAYAT TRANSAKSI                                 -->
+        <!-- ========================================================== -->
+        <section id="modul-riwayat" class="modul-section p-4 d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Riwayat Transaksi</h4>
+                    <small class="text-muted">Semua transaksi <span class="user-outlet-display">Outlet Sudirman</span></small>
+                </div>
+                <div class="d-flex align-items-center gap-2 bg-white px-3 py-1 rounded-3 border">
+                    <div class="rounded-circle bg-kasirq-soft text-kasirq fw-bold d-flex align-items-center justify-content-center user-avatar-inisial" style="width: 34px; height: 34px; font-size: 0.8rem;">BS</div>
+                    <div class="lh-sm">
+                        <div class="fw-bold small user-nama-display">Budi Santoso</div>
+                        <div class="text-muted user-shift-display" style="font-size: 0.72rem;">Kasir · Shift Pagi</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Kartu KPI Riwayat -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-kasirq-soft text-kasirq p-3"><i class="bi bi-receipt fs-4"></i></div>
+                            <div>
+                                <small class="text-muted">Total Transaksi</small>
+                                <h4 class="fw-bold mb-0" id="stat-riwayat-count">0</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-success-subtle text-success p-3"><i class="bi bi-cash-stack fs-4"></i></div>
+                            <div>
+                                <small class="text-muted">Total Penjualan</small>
+                                <h4 class="fw-bold mb-0" id="stat-riwayat-sales">Rp0</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 bg-primary-subtle text-primary p-3"><i class="bi bi-graph-up-arrow fs-4"></i></div>
+                            <div>
+                                <small class="text-muted">Rata-rata / Transaksi</small>
+                                <h4 class="fw-bold mb-0" id="stat-riwayat-avg">Rp0</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar Riwayat -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="input-group bg-white rounded-3 border" style="width: 260px;">
+                        <span class="input-group-text bg-transparent border-0"><i class="bi bi-search"></i></span>
+                        <input type="text" id="search-riwayat" class="form-control border-0 shadow-none" placeholder="Cari no. order atau pelanggan">
+                    </div>
+                    <div class="d-flex gap-2" id="riwayat-status-pills">
+                        <button class="pill-filter active" data-status="Semua">Semua</button>
+                        <button class="pill-filter" data-status="Selesai">Selesai</button>
+                        <button class="pill-filter" data-status="Ditahan">Ditahan</button>
+                        <button class="pill-filter" data-status="Dibatalkan">Dibatalkan</button>
+                    </div>
+                </div>
+                <button class="btn btn-white bg-white border btn-sm px-3 py-2" onclick="window.print()"><i class="bi bi-download me-1"></i> Ekspor</button>
+            </div>
+
+            <!-- Tabel Riwayat -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-kasirq mb-0">
+                        <thead>
+                            <tr>
+                                <th>No. Order</th>
+                                <th>Waktu</th>
+                                <th>Pelanggan</th>
+                                <th>Tipe</th>
+                                <th>Metode</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-riwayat"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODUL 3: MANAJEMEN STOK                                    -->
+        <!-- ========================================================== -->
+        <section id="modul-stok" class="modul-section p-4 d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Manajemen Stok</h4>
+                    <small class="text-muted">Pantau persediaan produk <span class="user-outlet-display">Outlet Sudirman</span></small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-white bg-white border px-3" onclick="alert('Fitur Stok Opname siap disinkronkan dengan tabel mutasi_stok.')">Stok Opname</button>
+                    <button class="btn btn-kasirq px-3 fw-semibold" onclick="alert('Form tambah produk baru ke tabel produk.')">+ Tambah Produk</button>
+                </div>
+            </div>
+
+            <!-- 4 Kartu KPI Stok -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Total Produk</small>
+                        <h4 class="fw-bold mb-0 mt-1" id="stat-stok-total">0</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Stok Menipis</small>
+                        <h4 class="fw-bold text-warning mb-0 mt-1" id="stat-stok-menipis">0</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Stok Habis</small>
+                        <h4 class="fw-bold text-danger mb-0 mt-1" id="stat-stok-habis">0</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Nilai Modal Stok</small>
+                        <h4 class="fw-bold text-success mb-0 mt-1" id="stat-stok-nilai">Rp0</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar Stok -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <div class="input-group bg-white rounded-3 border" style="width: 260px;">
+                    <span class="input-group-text bg-transparent border-0"><i class="bi bi-search"></i></span>
+                    <input type="text" id="search-stok" class="form-control border-0 shadow-none" placeholder="Cari nama produk atau SKU">
+                </div>
+                <div class="d-flex gap-2 overflow-auto" id="stok-kategori-pills"></div>
+            </div>
+
+            <!-- Tabel Stok -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-kasirq mb-0">
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>Kategori</th>
+                                <th>Harga Jual</th>
+                                <th>Level Stok</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-stok"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODUL 4: LAPORAN PENJUALAN                                 -->
+        <!-- ========================================================== -->
+        <section id="modul-laporan" class="modul-section p-4 d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Laporan Penjualan</h4>
+                    <small class="text-muted"><span class="user-outlet-display">Outlet Sudirman</span> · Ringkasan Performa</small>
+                </div>
+                <button class="btn btn-white bg-white border px-3" onclick="window.print()">Ekspor Laporan</button>
+            </div>
+
+            <!-- KPI Laporan -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Total Penjualan</small>
+                        <h4 class="fw-bold mb-0 mt-1">Rp18.450.000</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Jumlah Transaksi</small>
+                        <h4 class="fw-bold mb-0 mt-1">128</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Rata-rata / Transaksi</small>
+                        <h4 class="fw-bold mb-0 mt-1">Rp144.140</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Laba Kotor</small>
+                        <h4 class="fw-bold text-success mb-0 mt-1">Rp7.380.000</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik Batang & Produk Terlaris -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                        <h6 class="fw-bold mb-1">Penjualan per Jam</h6>
+                        <small class="text-muted d-block mb-4">Interval 2 jam operasional</small>
+                        <div class="d-flex align-items-end justify-content-around pt-4" style="height: 210px;">
+                            <div class="text-center"><small class="d-block text-muted mb-1">0,9</small><div class="bar-col mx-auto" style="height: 45px;"></div><small class="text-muted">08.00</small></div>
+                            <div class="text-center"><small class="d-block text-muted mb-1">1,6</small><div class="bar-col mx-auto" style="height: 80px;"></div><small class="text-muted">10.00</small></div>
+                            <div class="text-center"><small class="d-block fw-bold text-kasirq mb-1">3,8</small><div class="bar-col peak mx-auto" style="height: 165px;"></div><small class="text-muted">12.00</small></div>
+                            <div class="text-center"><small class="d-block text-muted mb-1">2,2</small><div class="bar-col mx-auto" style="height: 105px;"></div><small class="text-muted">14.00</small></div>
+                            <div class="text-center"><small class="d-block text-muted mb-1">1,9</small><div class="bar-col mx-auto" style="height: 90px;"></div><small class="text-muted">16.00</small></div>
+                            <div class="text-center"><small class="d-block text-muted mb-1">3,1</small><div class="bar-col mx-auto" style="height: 135px;"></div><small class="text-muted">18.00</small></div>
+                            <div class="text-center"><small class="d-block text-muted mb-1">3,4</small><div class="bar-col mx-auto" style="height: 148px;"></div><small class="text-muted">20.00</small></div>
+                            <div class="text-center"><small class="d-block text-muted mb-1">1,55</small><div class="bar-col mx-auto" style="height: 75px;"></div><small class="text-muted">22.00</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                        <h6 class="fw-bold mb-1">Produk Terlaris</h6>
+                        <small class="text-muted d-block mb-3">Berdasarkan jumlah terjual</small>
+                        <div class="d-grid gap-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2"><span class="badge rounded-circle bg-kasirq">1</span><div><div class="fw-semibold small">Kopi Susu Gula Aren</div><small class="text-muted">38 terjual</small></div></div>
+                                <span class="fw-bold small">Rp1.064.000</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2"><span class="badge rounded-circle bg-light text-dark border">2</span><div><div class="fw-semibold small">Nasi Goreng Special</div><small class="text-muted">24 terjual</small></div></div>
+                                <span class="fw-bold small">Rp840.000</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2"><span class="badge rounded-circle bg-light text-dark border">3</span><div><div class="fw-semibold small">Matcha Latte</div><small class="text-muted">19 terjual</small></div></div>
+                                <span class="fw-bold small">Rp646.000</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2"><span class="badge rounded-circle bg-light text-dark border">4</span><div><div class="fw-semibold small">Cheesecake</div><small class="text-muted">14 terjual</small></div></div>
+                                <span class="fw-bold small">Rp532.000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- MODUL 5: DATA PELANGGAN                                    -->
+        <!-- ========================================================== -->
+        <section id="modul-pelanggan" class="modul-section p-4 d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Data Pelanggan</h4>
+                    <small class="text-muted">Kelola pelanggan, member, dan riwayat belanja</small>
+                </div>
+                <button class="btn btn-kasirq px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTambahPelanggan">+ Tambah Pelanggan</button>
+            </div>
+
+            <!-- KPI Pelanggan -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Total Pelanggan</small>
+                        <h4 class="fw-bold mb-0 mt-1" id="stat-plg-total">0</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Member Aktif (Gold & Silver)</small>
+                        <h4 class="fw-bold text-warning mb-0 mt-1" id="stat-plg-member">0</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-3">
+                        <small class="text-muted">Pelanggan Baru (Bulan Ini)</small>
+                        <h4 class="fw-bold text-success mb-0 mt-1">10</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <!-- Tabel Kiri -->
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <div class="input-group bg-white rounded-3 border" style="width: 240px;">
+                            <span class="input-group-text bg-transparent border-0"><i class="bi bi-search"></i></span>
+                            <input type="text" id="search-pelanggan" class="form-control border-0 shadow-none" placeholder="Cari nama atau no. HP">
+                        </div>
+                        <div class="d-flex gap-2" id="pelanggan-level-pills">
+                            <button class="pill-filter active" data-level="Semua">Semua</button>
+                            <button class="pill-filter" data-level="Gold">Gold</button>
+                            <button class="pill-filter" data-level="Silver">Silver</button>
+                            <button class="pill-filter" data-level="Reguler">Reguler</button>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="table-responsive">
+                            <table class="table table-kasirq mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Pelanggan</th>
+                                        <th>No. HP</th>
+                                        <th>Member</th>
+                                        <th>Transaksi</th>
+                                        <th>Total Belanja</th>
+                                        <th>Terakhir</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-pelanggan"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Detail Pelanggan Kanan -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                        <div class="mx-auto rounded-circle bg-kasirq-soft text-kasirq fw-bold d-flex align-items-center justify-content-center mb-2" style="width: 60px; height: 60px; font-size: 1.2rem;" id="detail-plg-inisial">RW</div>
+                        <h5 class="fw-bold mb-1" id="detail-plg-nama">Rina Wulandari</h5>
+                        <div class="mb-3"><span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3" id="detail-plg-badge">● Member Gold</span></div>
+
+                        <div class="text-start small text-muted d-grid gap-1 mb-3">
+                            <div><i class="bi bi-telephone me-2"></i> <span id="detail-plg-hp">081234567890</span></div>
+                            <div><i class="bi bi-envelope me-2"></i> <span id="detail-plg-email">rina.w@email.com</span></div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-4">
+                                <div class="bg-light rounded-3 p-2">
+                                    <div class="text-muted" style="font-size: 0.72rem;">Transaksi</div>
+                                    <div class="fw-bold" id="detail-plg-trx">24</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-light rounded-3 p-2">
+                                    <div class="text-muted" style="font-size: 0.72rem;">Belanja</div>
+                                    <div class="fw-bold small" id="detail-plg-belanja">Rp3.420.000</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-light rounded-3 p-2">
+                                    <div class="text-muted" style="font-size: 0.72rem;">Poin</div>
+                                    <div class="fw-bold" id="detail-plg-poin">1.240</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-kasirq w-100 py-2 fw-bold" id="btn-pakai-di-kasir">Pakai di Kasir</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL-MODAL INTERAKTIF                                     -->
+    <!-- ========================================================== -->
+
+    <!-- Modal Pilih Pelanggan di Kasir -->
+    <div class="modal fade" id="modalPilihPelanggan" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Pilih Pelanggan / Member</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small text-muted">Member Gold otomatis mendapat diskon 10%, Silver 5%.</label>
+                    <select id="modal-select-pelanggan" class="form-select"></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-kasirq w-100" id="btn-simpan-pilih-pelanggan">Terapkan Pelanggan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pembayaran -->
+    <div class="modal fade" id="modalPembayaran" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Proses Pembayaran</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="bg-kasirq-soft rounded-3 p-3 text-center mb-3">
+                        <small class="text-muted d-block">Total Tagihan</small>
+                        <h3 class="fw-bold text-kasirq mb-0" id="pay-total-tagihan">Rp0</h3>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Metode Pembayaran</label>
+                        <select id="pay-metode" class="form-select">
+                            <option value="Tunai">Tunai</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="Kartu">Kartu Debit / Kredit</option>
+                        </select>
+                    </div>
+
+                    <!-- Box Tunai -->
+                    <div id="pay-box-tunai" class="mb-3">
+                        <label class="form-label small fw-semibold">Uang Diterima (Rp)</label>
+                        <input type="number" id="pay-uang-diterima" class="form-control mb-2" min="0">
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-muted">Kembalian:</span>
+                            <strong class="text-success" id="pay-kembalian">Rp0</strong>
+                        </div>
+                    </div>
+
+                    <!-- Box Kartu -->
+                    <div id="pay-box-kartu" class="row g-2 mb-3 d-none">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Jenis Kartu</label>
+                            <select id="pay-jenis-kartu" class="form-select">
+                                <option value="Debit">Debit</option>
+                                <option value="Kredit">Kredit</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">4 Digit Terakhir</label>
+                            <input type="text" id="pay-kartu-digit" class="form-control" maxlength="4" placeholder="1234">
+                        </div>
+                    </div>
+
+                    <div id="pay-alert" class="alert alert-danger py-2 small d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-kasirq w-100 py-2 fw-bold" id="btn-konfirmasi-bayar">Selesaikan Transaksi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pelanggan -->
+    <div class="modal fade" id="modalTambahPelanggan" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Tambah Pelanggan Baru</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="form-tambah-pelanggan">
+                    <div class="modal-body d-grid gap-2">
+                        <div>
+                            <label class="form-label small fw-semibold">Nama Pelanggan *</label>
+                            <input type="text" id="new-plg-nama" class="form-control" required>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">No. HP</label>
+                            <input type="text" id="new-plg-hp" class="form-control" placeholder="0812...">
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Email</label>
+                            <input type="email" id="new-plg-email" class="form-control" placeholder="nama@email.com">
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Level Member</label>
+                            <select id="new-plg-level" class="form-select">
+                                <option value="Reguler">Reguler</option>
+                                <option value="Silver">Silver (Diskon 5%)</option>
+                                <option value="Gold">Gold (Diskon 10%)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-kasirq w-100 fw-bold">Simpan Pelanggan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/algorithms.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
